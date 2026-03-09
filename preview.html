@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Email Preview — 3 Segments</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #000000;
+      color: #e0e6f0;
+      min-height: 100vh;
+    }
+
+    /* --- NAV --- */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(8, 12, 34, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(91, 168, 255, 0.08);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      height: 60px;
+      gap: 20px;
+    }
+
+    .nav-brand {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffd54f;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      margin-right: 12px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      padding: 7px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #7a86a8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: #ffffff;
+      background: rgba(91, 168, 255, 0.06);
+    }
+
+    .nav-tab.active {
+      color: #ffffff;
+      background: rgba(91, 168, 255, 0.1);
+      border-color: rgba(91, 168, 255, 0.18);
+    }
+
+    .nav-tab .tab-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .badge-gold { background: rgba(255, 213, 79, 0.12); color: #ffd54f; }
+    .badge-blue { background: rgba(91, 168, 255, 0.12); color: #5ba8ff; }
+    .badge-orange { background: rgba(255, 107, 53, 0.12); color: #ff8a50; }
+
+    /* --- DEVICE TOGGLE --- */
+    .device-toggle {
+      margin-left: auto;
+      display: flex;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .device-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #7a86a8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      background: transparent;
+    }
+
+    .device-btn:hover { color: #c0c8e0; }
+    .device-btn.active {
+      color: #ffffff;
+      background: rgba(91, 168, 255, 0.12);
+    }
+
+    /* --- CONTENT --- */
+    .content {
+      padding-top: 88px;
+      padding-bottom: 80px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .preview-frame {
+      border: none;
+      background: #000000;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 14px;
+      box-shadow:
+        0 0 0 1px rgba(91, 168, 255, 0.06),
+        0 24px 80px rgba(0, 0, 0, 0.6),
+        0 0 100px rgba(91, 168, 255, 0.02);
+    }
+
+    .preview-frame.desktop { width: 600px; }
+    .preview-frame.mobile { width: 390px; }
+
+
+    /* --- KEYBOARD HINT --- */
+    .kbd-hint {
+      position: fixed;
+      top: 72px;
+      right: 32px;
+      font-size: 11px;
+      color: #3d4a68;
+      z-index: 50;
+    }
+    .kbd-hint kbd {
+      display: inline-block;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: inherit;
+      font-size: 11px;
+      color: #5a6478;
+    }
+
+    @media (max-width: 700px) {
+      .nav { padding: 0 12px; gap: 8px; height: 54px; }
+      .nav-brand { display: none; }
+      .nav-tab { padding: 6px 10px; font-size: 11px; }
+      .nav-tab .tab-badge { display: none; }
+      .info-panel { display: none; }
+      .kbd-hint { display: none; }
+      .content { padding-top: 70px; }
+      .preview-frame.desktop { width: 100% !important; border-radius: 0 !important; }
+      .preview-frame.mobile { width: 100% !important; border-radius: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <div class="nav">
+    <div class="nav-brand">CRM Preview</div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" data-segment="1" onclick="switchSegment(1)">
+        Welcome Bonus
+        <span class="tab-badge badge-gold">FTD</span>
+      </div>
+      <div class="nav-tab" data-segment="2" onclick="switchSegment(2)">
+        Failed Deposit
+        <span class="tab-badge badge-blue">Recovery</span>
+      </div>
+      <div class="nav-tab" data-segment="3" onclick="switchSegment(3)">
+        Retention AZ
+        <span class="tab-badge badge-orange">Re-engage</span>
+      </div>
+    </div>
+
+    <div class="device-toggle">
+      <button class="device-btn active" data-device="desktop" onclick="setDevice('desktop', this)">Desktop</button>
+      <button class="device-btn" data-device="mobile" onclick="setDevice('mobile', this)">Mobile</button>
+    </div>
+  </div>
+
+  <!-- KEYBOARD SHORTCUT HINT -->
+  <div class="kbd-hint">
+    <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> segments &nbsp;&middot;&nbsp; <kbd>D</kbd> <kbd>M</kbd> device
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <iframe
+      id="previewFrame"
+      class="preview-frame desktop"
+      src="segment-1-welcome-bonus.html"
+      style="height: 1600px;"
+      onload="autoResize()">
+    </iframe>
+  </div>
+
+
+  <script>
+    const segments = {
+      1: {
+        file: 'segment-1-welcome-bonus.html',
+        name: '1 — Welcome Bonus',
+        subject: 'Твой старт уже готов — до 1 500 € ждут тебя',
+        tone: 'Вдохновляющий'
+      },
+      2: {
+        file: 'segment-2-failed-deposit.html',
+        name: '2 — Failed Deposit',
+        subject: 'Почти получилось — давай завершим вместе',
+        tone: 'Поддерживающий'
+      },
+      3: {
+        file: 'segment-3-retention-az.html',
+        name: '3 — Retention AZ',
+        subject: '300 фриспинов — Aviator, Gates of Olympus и другие ждут',
+        tone: 'Энергичный'
+      }
+    };
+
+    let currentSegment = 1;
+
+    function autoResize() {
+      try {
+        const frame = document.getElementById('previewFrame');
+        const body = frame.contentDocument.body;
+        if (body) {
+          const h = body.scrollHeight + 40;
+          frame.style.height = h + 'px';
+        }
+      } catch (e) {
+        // cross-origin or not loaded yet
+      }
+    }
+
+    function switchSegment(num) {
+      currentSegment = num;
+
+      document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelector('.nav-tab[data-segment="' + num + '"]').classList.add('active');
+
+      const frame = document.getElementById('previewFrame');
+      const seg = segments[num];
+      frame.src = seg.file;
+
+    }
+
+    function setDevice(device, btn) {
+      const frame = document.getElementById('previewFrame');
+
+      document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else document.querySelector('.device-btn[data-device="' + device + '"]').classList.add('active');
+
+      frame.classList.remove('desktop', 'mobile');
+      frame.classList.add(device);
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      const key = e.key;
+      if (key === '1' || key === '2' || key === '3') switchSegment(parseInt(key));
+      if (key === 'd' || key === 'D') setDevice('desktop');
+      if (key === 'm' || key === 'M') setDevice('mobile');
+    });
+  </script>
+
+</body>
+</html>
